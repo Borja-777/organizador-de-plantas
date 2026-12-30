@@ -31,7 +31,13 @@ CMDLINE_BIN="/opt/homebrew/share/android-commandlinetools/cmdline-tools/latest/b
 if [[ ! -d "${CMDLINE_BIN}" ]]; then
   CMDLINE_BIN="/usr/local/share/android-commandlinetools/cmdline-tools/latest/bin"
 fi
-export PATH="${CMDLINE_BIN}:${ANDROID_HOME}/platform-tools:${ANDROID_HOME}/emulator:${PATH}"
+CMDLINE_ROOT="$(dirname "${CMDLINE_BIN}")"
+mkdir -p "${ANDROID_HOME}/cmdline-tools"
+if [[ ! -e "${ANDROID_HOME}/cmdline-tools/latest" ]]; then
+  ln -s "${CMDLINE_ROOT}" "${ANDROID_HOME}/cmdline-tools/latest"
+fi
+export PATH="${ANDROID_HOME}/cmdline-tools/latest/bin:${CMDLINE_BIN}:${ANDROID_HOME}/platform-tools:${ANDROID_HOME}/emulator:${PATH}"
+AVDMANAGER_BIN="${ANDROID_HOME}/cmdline-tools/latest/bin/avdmanager"
 
 ARCH="$(uname -m)"
 if [[ "${ARCH}" == "arm64" ]]; then
@@ -57,13 +63,13 @@ if [[ ! -f "local.properties" ]]; then
 fi
 
 AVD_NAME="BodegaPixel"
-if ! ANDROID_SDK_ROOT="${ANDROID_HOME}" avdmanager list avd -c | grep -qx "${AVD_NAME}"; then
+if ! "${AVDMANAGER_BIN}" list avd -c | grep -qx "${AVD_NAME}"; then
   echo "==> 3. Creando emulador ${AVD_NAME}..."
-  if ! echo "no" | ANDROID_SDK_ROOT="${ANDROID_HOME}" avdmanager create avd \
+  if ! echo "no" | "${AVDMANAGER_BIN}" create avd \
     --name "${AVD_NAME}" \
     --package "${SYS_IMAGE}" \
     --device "pixel_6" 2>/dev/null; then
-    echo "no" | ANDROID_SDK_ROOT="${ANDROID_HOME}" avdmanager create avd \
+    echo "no" | "${AVDMANAGER_BIN}" create avd \
       --name "${AVD_NAME}" \
       --package "${SYS_IMAGE}"
   fi
