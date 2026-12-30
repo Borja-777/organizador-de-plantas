@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "OrganizadorDePlantas"
+rootProject.name = "BodegaPedidos"
 include(":app")

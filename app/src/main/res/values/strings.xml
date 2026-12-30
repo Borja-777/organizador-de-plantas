@@ -1,4 +1,196 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Floria</string>
+    <string name="app_name">Bodega &amp; Pedidos</string>
+
+    <!-- Navegación inferior -->
+    <string name="nav_bodega">Bodega</string>
+    <string name="nav_pedido">Pedido</string>
+    <string name="nav_catalogo">Catálogo</string>
+    <string name="nav_ajustes">Ajustes</string>
+
+    <!-- Operadores predeterminados -->
+    <string name="operator_yenci">Yenci</string>
+    <string name="operator_emmanuel">Emmanuel</string>
+    <string name="operator_negocio">Negocio</string>
+
+    <!-- Pantalla de inicio de sesión / registro local -->
+    <string name="login_subtitle">Control físico de inventario, pedidos y checklist sincronizado</string>
+    <string name="login_tab_signin">Ingresar</string>
+    <string name="login_tab_register">Crear cuenta</string>
+    <string name="login_operator_label">¿Quién usa este teléfono?</string>
+    <string name="login_name_label">Nombre del operador</string>
+    <string name="login_email_label">Correo electrónico</string>
+    <string name="login_password_label">Contraseña</string>
+    <string name="login_submit_signin">Iniciar sesión</string>
+    <string name="login_submit_register">Crear acceso local</string>
+    <string name="login_security_note">La contraseña se guarda cifrada con PBKDF2-SHA256 + sal aleatoria en el almacén seguro del dispositivo.</string>
+    <string name="auth_error_name_short">Escribe un nombre de al menos 2 caracteres.</string>
+    <string name="auth_error_email_empty">Escribe tu correo electrónico.</string>
+    <string name="auth_error_email_invalid">Introduce un correo electrónico válido.</string>
+    <string name="auth_error_password_short">La contraseña debe tener al menos 6 caracteres.</string>
+    <string name="auth_error_no_account">No hay una cuenta registrada en este teléfono. Crea una primero.</string>
+    <string name="auth_error_invalid_credentials">Correo o contraseña incorrectos.</string>
+    <string name="auth_error_generic">No se pudo completar la operación. Inténtalo nuevamente.</string>
+
+    <!-- Pantalla principal de Bodega -->
+    <string name="bodega_default_jornada_title">Revisión %1$s</string>
+    <string name="bodega_status_borrador">Borrador</string>
+    <string name="bodega_status_enviado">Enviado</string>
+    <string name="bodega_status_cerrado">Cerrado</string>
+    <string name="bodega_sync_siigo_cd">Sincronizar catálogo y stock desde Siigo</string>
+    <string name="bodega_sync_team_cd">Sincronizar cambios con el equipo</string>
+    <string name="bodega_sync_siigo_short">Siigo</string>
+    <string name="bodega_sync_team_short">Equipo</string>
+    <string name="bodega_search_placeholder">Buscar sabor, referencia o código Siigo…</string>
+    <string name="bodega_search_clear_cd">Limpiar búsqueda</string>
+    <string name="bodega_pending_sync_badge">%1$d por subir</string>
+    <string name="bodega_all_synced_badge">Al día</string>
+    <string name="bodega_offline_hint">Sin Supabase configurado (modo local)</string>
+    <string name="bodega_summary_counts">%1$d refs con pedido · %2$d unid. · %3$d/%4$d verificadas</string>
+    <string name="bodega_last_siigo_sync">Stock Siigo: %1$s</string>
+    <string name="bodega_never_synced">sin sincronizar</string>
+
+    <!-- Filtros -->
+    <string name="filter_todos">Todos</string>
+    <string name="filter_con_pedido">Con pedido</string>
+    <string name="filter_pendientes_check">Sin check</string>
+    <string name="filter_sin_stock">Stock 0</string>
+
+    <!-- Encabezados tabla bodega -->
+    <string name="col_referencia">Referencia</string>
+    <string name="col_siigo">Siigo</string>
+    <string name="col_fisico">Físico</string>
+    <string name="col_pedido">Pedido</string>
+    <string name="col_check">Check</string>
+    <string name="value_empty_dash">—</string>
+    <string name="cd_toggle_check">Marcar o desmarcar %1$s</string>
+    <string name="bodega_empty_filtered">No hay referencias que coincidan con el filtro o búsqueda actual.</string>
+    <string name="bodega_no_categories">No hay líneas activas en la base de datos.</string>
+    <string name="bodega_corrected_badge_cd">Pedido corregido de %1$d a %2$d</string>
+
+    <!-- Hojas rápidas (Bottom Sheets) de edición -->
+    <string name="sheet_fisico_title">Inventario físico (INVEN)</string>
+    <string name="sheet_fisico_siigo_ref">Stock en Siigo: %1$s · %2$s</string>
+    <string name="sheet_fisico_input_label">Cantidad contada en bodega</string>
+    <string name="sheet_fisico_clear">Dejar sin contar</string>
+    <string name="sheet_pedido_title">Pedido y corrección (PEDIDO)</string>
+    <string name="sheet_pedido_input_label">Cantidad a pedir (PEDIDO)</string>
+    <string name="sheet_pedido_quick_label">Sumar rápido según la línea</string>
+    <string name="sheet_correction_section_title">Corrección en círculo</string>
+    <string name="sheet_correction_section_help">Si al revisar o llamar cambias la cantidad, anótala aquí para conservar el pedido original.</string>
+    <string name="sheet_correction_input_label">Cantidad corregida (opcional)</string>
+    <string name="sheet_correction_clear">Quitar corrección</string>
+    <string name="sheet_note_label">Nota (opcional)</string>
+    <string name="sheet_note_placeholder">Ej. verificar lote, pedir en caja…</string>
+    <string name="sheet_effective_total">Cantidad vigente para pedir: %1$d</string>
+    <string name="btn_save">Guardar</string>
+    <string name="btn_cancel">Cancelar</string>
+    <string name="btn_close">Cerrar</string>
+    <string name="btn_delete">Eliminar</string>
+    <string name="btn_add">Agregar</string>
+    <string name="btn_reset_zero">0</string>
+    <string name="btn_minus_one">-1</string>
+    <string name="btn_plus_one">+1</string>
+    <string name="btn_plus_five">+5</string>
+    <string name="btn_plus_ten">+10</string>
+    <string name="btn_plus_value">+%1$d</string>
+
+    <!-- Pantalla Resumen de Pedido / WhatsApp / Modo llamada -->
+    <string name="pedido_screen_title">Resumen de pedido</string>
+    <string name="pedido_mode_whatsapp">WhatsApp</string>
+    <string name="pedido_mode_llamada">Modo llamada</string>
+    <string name="pedido_filter_all_categories">Todas las líneas</string>
+    <string name="pedido_total_card_title">Total a pedir</string>
+    <string name="pedido_total_card_stats">%1$d referencias · %2$d unidades · %3$d verificadas</string>
+    <string name="pedido_empty_title">Aún no hay productos con pedido</string>
+    <string name="pedido_empty_subtitle">Ve a la pestaña Bodega y asigna cantidades mayores a 0 en la columna Pedido.</string>
+    <string name="pedido_btn_send_whatsapp">Enviar por WhatsApp</string>
+    <string name="pedido_btn_copy">Copiar</string>
+    <string name="pedido_btn_mark_sent">Marcar enviado</string>
+    <string name="pedido_btn_new_jornada">Nueva jornada</string>
+    <string name="pedido_call_original_hint">Original: %1$d</string>
+    <string name="pedido_call_code_hint">Cód: %1$s</string>
+    <string name="pedido_new_jornada_dialog_title">Iniciar nueva jornada</string>
+    <string name="pedido_new_jornada_dialog_label">Nombre de la jornada</string>
+    <string name="pedido_new_jornada_dialog_hint">Se conserva el historial de la jornada actual y se abre una hoja en blanco.</string>
+    <string name="pedido_marked_sent_msg">Jornada marcada como enviada.</string>
+    <string name="pedido_copied_msg">Mensaje copiado al portapapeles.</string>
+    <string name="pedido_share_chooser_title">Enviar pedido al proveedor</string>
+    <string name="pedido_whatsapp_missing_fallback">No se encontró WhatsApp instalado; abriendo menú de compartir.</string>
+
+    <!-- Plantilla de WhatsApp -->
+    <string name="wa_header_title">PEDIDO - %1$s</string>
+    <string name="wa_header_date">Fecha: %1$s</string>
+    <string name="wa_item_corrected_suffix"> (antes %1$d)</string>
+    <string name="wa_footer_total">Total: %1$d referencias | %2$d unidades</string>
+    <string name="wa_empty_order">Sin referencias con cantidad mayor a 0.</string>
+
+    <!-- Pantalla Catálogo completo -->
+    <string name="catalogo_screen_title">Catálogo completo</string>
+    <string name="catalogo_subtitle">%1$d productos registrados · %2$d sin clasificar</string>
+    <string name="catalogo_search_placeholder">Buscar en todo el catálogo…</string>
+    <string name="catalogo_fab_add_cd">Agregar referencia manual</string>
+    <string name="catalogo_reassign_cd">Cambiar categoría</string>
+    <string name="catalogo_stock_label">Siigo: %1$s</string>
+    <string name="catalogo_code_empty">Sin código</string>
+    <string name="catalogo_category_dialog_title">Asignar línea / categoría</string>
+    <string name="catalogo_add_dialog_title">Nueva referencia</string>
+    <string name="catalogo_field_name">Nombre del producto</string>
+    <string name="catalogo_field_code">Código Siigo (opcional)</string>
+    <string name="catalogo_field_unit">Unidad (ej. UND, FRASCO, CAJA)</string>
+    <string name="catalogo_field_category">Línea / categoría</string>
+    <string name="catalogo_product_added">Referencia agregada al catálogo.</string>
+    <string name="catalogo_product_moved">Categoría actualizada.</string>
+    <string name="catalogo_error_name_empty">Ingresa el nombre del producto.</string>
+    <string name="catalogo_empty">No hay productos que coincidan con la búsqueda.</string>
+
+    <!-- Pantalla Ajustes -->
+    <string name="ajustes_title">Ajustes y conexión</string>
+    <string name="ajustes_section_operator">Operador actual</string>
+    <string name="ajustes_section_preferences">Preferencias</string>
+    <string name="ajustes_dark_theme">Tema oscuro</string>
+    <string name="ajustes_dark_theme_desc">Ahorra batería y mejora lectura en bodega con poca luz</string>
+    <string name="ajustes_auto_sync">Sincronización automática</string>
+    <string name="ajustes_auto_sync_desc">Sube pedidos pendientes cuando hay Wi-Fi o datos</string>
+    <string name="ajustes_notifications">Alertas de checklist</string>
+    <string name="ajustes_notifications_desc">Avisa si quedan referencias con pedido sin verificar</string>
+    <string name="ajustes_section_supabase">Conexión Supabase + Siigo</string>
+    <string name="ajustes_siigo_security_banner">Seguridad: las credenciales de Siigo (Usuario API, Access Key y Partner-Id) nunca se guardan en esta app. Solo viven como secretos en la Edge Function de Supabase.</string>
+    <string name="ajustes_supabase_url_label">URL del proyecto Supabase</string>
+    <string name="ajustes_supabase_url_placeholder">https://tu-proyecto.supabase.co</string>
+    <string name="ajustes_supabase_anon_label">Clave pública (anon key)</string>
+    <string name="ajustes_warehouse_label">ID bodega Siigo (opcional)</string>
+    <string name="ajustes_warehouse_placeholder">Dejar vacío para todas las bodegas</string>
+    <string name="ajustes_btn_save_connection">Guardar conexión</string>
+    <string name="ajustes_connection_saved">Configuración guardada de forma cifrada.</string>
+    <string name="ajustes_sync_team_btn">Sincronizar equipo</string>
+    <string name="ajustes_sync_siigo_btn">Sincronizar Siigo</string>
+    <string name="ajustes_last_team_sync">Última sincronización equipo: %1$s</string>
+    <string name="ajustes_last_siigo_sync">Última sincronización Siigo: %1$s</string>
+    <string name="ajustes_pending_items">Cambios locales pendientes de subir: %1$d</string>
+    <string name="ajustes_section_session">Sesión local</string>
+    <string name="ajustes_logged_as">Cuenta: %1$s</string>
+    <string name="ajustes_btn_logout">Cerrar sesión</string>
+    <string name="ajustes_btn_delete_account">Borrar cuenta local</string>
+    <string name="ajustes_delete_dialog_title">¿Borrar cuenta local?</string>
+    <string name="ajustes_delete_dialog_body">Se eliminarán las credenciales locales de este teléfono. Los datos de inventario y pedidos permanecerán en la base local.</string>
+
+    <!-- Mensajes de sincronización -->
+    <string name="sync_not_configured">Configura primero la URL y la anon key de Supabase en Ajustes.</string>
+    <string name="sync_team_ok">Equipo sincronizado (%1$d subidos, %2$d recibidos).</string>
+    <string name="sync_siigo_ok">Siigo sincronizado (%1$d productos procesados).</string>
+    <string name="sync_error_generic">Error al sincronizar: %1$s</string>
+    <string name="sync_in_progress">Sincronizando…</string>
+
+    <!-- Notificaciones -->
+    <string name="notif_channel_name">Recordatorios de pedidos</string>
+    <string name="notif_channel_desc">Avisos cuando hay referencias de pedido pendientes por verificar o subir.</string>
+    <string name="notif_pending_single_title">1 referencia pendiente de check</string>
+    <string name="notif_pending_multi_title">%1$d referencias pendientes de check</string>
+    <string name="notif_pending_body">Revisa el checklist de la jornada activa: %1$s</string>
+    <string name="notif_pending_extra">%1$s y %2$d más</string>
+
+    <!-- Categoría sin clasificar -->
+    <string name="category_unclassified_name">Catálogo Siigo</string>
+    <string name="category_unclassified_provider">Por asignar</string>
 </resources>
