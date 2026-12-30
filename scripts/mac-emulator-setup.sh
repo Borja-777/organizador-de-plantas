@@ -14,12 +14,17 @@ if ! command -v brew >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "==> 1. Instalando Java 17 y Android Command Line Tools (sin Android Studio)..."
-brew install openjdk@17
-brew install --cask android-commandlinetools
+echo "==> 1. Verificando Java 17 y Android Command Line Tools..."
+if ! /usr/libexec/java_home -v 17 >/dev/null 2>&1; then
+  brew install openjdk@17
+fi
+if ! command -v sdkmanager >/dev/null 2>&1 && [[ ! -d "/opt/homebrew/share/android-commandlinetools" ]] && [[ ! -d "/usr/local/share/android-commandlinetools" ]]; then
+  brew install --cask android-commandlinetools
+fi
 
 export JAVA_HOME="$(/usr/libexec/java_home -v 17 2>/dev/null || echo /opt/homebrew/opt/openjdk@17)"
 export ANDROID_HOME="${HOME}/Library/Android/sdk"
+export ANDROID_SDK_ROOT="${ANDROID_HOME}"
 mkdir -p "${ANDROID_HOME}"
 
 CMDLINE_BIN="/opt/homebrew/share/android-commandlinetools/cmdline-tools/latest/bin"
@@ -35,26 +40,39 @@ else
   SYS_IMAGE="system-images;android-35;google_apis;x86_64"
 fi
 
-echo "==> 2. Aceptando licencias y descargando emulador (${SYS_IMAGE})..."
-yes | sdkmanager --sdk_root="${ANDROID_HOME}" --licenses >/dev/null || true
-sdkmanager --sdk_root="${ANDROID_HOME}" \
-  "platform-tools" \
-  "platforms;android-35" \
-  "build-tools;35.0.0" \
-  "emulator" \
-  "${SYS_IMAGE}"
+echo "==> 2. Verificando SDK y paquetes del emulador (${SYS_IMAGE})..."
+if [[ ! -d "${ANDROID_HOME}/platforms/android-35" ]] || [[ ! -d "${ANDROID_HOME}/emulator" ]] || [[ ! -d "${ANDROID_HOME}/system-images/android-35/google_apis" ]]; then
+  yes | sdkmanager --sdk_root="${ANDROID_HOME}" --licenses >/dev/null || true
+  sdkmanager --sdk_root="${ANDROID_HOME}" \
+    "platform-tools" \
+    "platforms;android-35" \
+    "build-tools;35.0.0" \
+    "emulator" \
+    "${SYS_IMAGE}"
+fi
+
+# Asegurar local.properties para Gradle en macOS
+if [[ ! -f "local.properties" ]]; then
+  echo "sdk.dir=${ANDROID_HOME}" > local.properties
+fi
 
 AVD_NAME="BodegaPixel"
-if ! avdmanager list avd -c | grep -qx "${AVD_NAME}"; then
+if ! ANDROID_SDK_ROOT="${ANDROID_HOME}" avdmanager list avd -c | grep -qx "${AVD_NAME}"; then
   echo "==> 3. Creando emulador ${AVD_NAME}..."
-  echo "no" | avdmanager create avd \
+  if ! echo "no" | ANDROID_SDK_ROOT="${ANDROID_HOME}" avdmanager create avd \
     --name "${AVD_NAME}" \
     --package "${SYS_IMAGE}" \
-    --device "pixel_6"
+    --device "pixel_6" 2>/dev/null; then
+    echo "no" | ANDROID_SDK_ROOT="${ANDROID_HOME}" avdmanager create avd \
+      --name "${AVD_NAME}" \
+      --package "${SYS_IMAGE}"
+  fi
 fi
 
 echo "==> 4. Iniciando emulador ${AVD_NAME}..."
-nohup "${ANDROID_HOME}/emulator/emulator" -avd "${AVD_NAME}" >/tmp/bodega-emulator.log 2>&1 &
+if ! adb devices | grep -q "emulator-"; then
+  nohup "${ANDROID_HOME}/emulator/emulator" -avd "${AVD_NAME}" >/tmp/bodega-emulator.log 2>&1 &
+fi
 
 echo "==> 5. Esperando a que Android termine de arrancar..."
 adb wait-for-device
