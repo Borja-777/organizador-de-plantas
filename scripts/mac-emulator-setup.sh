@@ -33,8 +33,11 @@ if [[ ! -d "${CMDLINE_BIN}" ]]; then
 fi
 CMDLINE_ROOT="$(dirname "${CMDLINE_BIN}")"
 mkdir -p "${ANDROID_HOME}/cmdline-tools"
-if [[ ! -e "${ANDROID_HOME}/cmdline-tools/latest" ]]; then
-  ln -s "${CMDLINE_ROOT}" "${ANDROID_HOME}/cmdline-tools/latest"
+if [[ -L "${ANDROID_HOME}/cmdline-tools/latest" ]]; then
+  rm -f "${ANDROID_HOME}/cmdline-tools/latest"
+fi
+if [[ ! -d "${ANDROID_HOME}/cmdline-tools/latest" ]]; then
+  cp -R "${CMDLINE_ROOT}" "${ANDROID_HOME}/cmdline-tools/latest"
 fi
 export PATH="${ANDROID_HOME}/cmdline-tools/latest/bin:${CMDLINE_BIN}:${ANDROID_HOME}/platform-tools:${ANDROID_HOME}/emulator:${PATH}"
 AVDMANAGER_BIN="${ANDROID_HOME}/cmdline-tools/latest/bin/avdmanager"
