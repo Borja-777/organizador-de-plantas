@@ -95,7 +95,13 @@ fi
 echo "==> 4. Iniciando emulador ${AVD_NAME} (con teclado físico habilitado)..."
 if [[ "${KEYBOARD_CHANGED}" == "1" ]] && adb devices | grep -q "emulator-"; then
   adb emu kill >/dev/null 2>&1 || true
-  sleep 2
+  for _ in $(seq 1 15); do
+    if ! adb devices | grep -q "emulator-" && ! pgrep -f "BodegaPixel" >/dev/null 2>&1; then
+      break
+    fi
+    sleep 1
+  done
+  rm -f "${HOME}/.android/avd/${AVD_NAME}.avd/"*.lock 2>/dev/null || true
 fi
 if ! adb devices | grep -q "emulator-"; then
   nohup "${ANDROID_HOME}/emulator/emulator" -avd "${AVD_NAME}" >/tmp/bodega-emulator.log 2>&1 &
