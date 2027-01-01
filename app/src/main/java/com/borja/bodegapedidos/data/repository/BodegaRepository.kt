@@ -211,7 +211,14 @@ class BodegaRepository(
     suspend fun sincronizarConEquipo(config: SupabaseConfig): TeamSyncResult {
         val now = clockMs()
 
-        // 1. Subir jornadas e ítems pendientes
+        // 1. Descargar catálogo remoto primero para asegurar llaves extranjeras
+        val remoteCats = apiClient.fetchCategorias(config).map { it.toEntity() }
+        if (remoteCats.isNotEmpty()) dao.upsertCategorias(remoteCats)
+
+        val remoteProds = apiClient.fetchProductos(config).map { it.toEntity() }
+        val remoteProdIds = remoteProds.map { it.id }.toSet()
+
+        // 2. Subir jornadas, productos locales referenciados e ítems pendientes
         val pendingJornadas = dao.obtenerJornadasPendientes()
         val pendingItems = dao.obtenerItemsPendientes()
         if (pendingJornadas.isNotEmpty()) {
@@ -219,16 +226,21 @@ class BodegaRepository(
             dao.marcarJornadasSincronizadas(pendingJornadas.map { it.id })
         }
         if (pendingItems.isNotEmpty()) {
+            val localProdsById = dao.obtenerTodosLosProductos().associateBy { it.id }
+            val missingRemoteProds = pendingItems
+                .map { it.productoId }
+                .distinct()
+                .filter { it !in remoteProdIds }
+                .mapNotNull { localProdsById[it] }
+            if (missingRemoteProds.isNotEmpty()) {
+                apiClient.upsertProductos(config, missingRemoteProds.map { it.toDto() })
+            }
             apiClient.upsertPedidoItems(config, pendingItems.map { it.toDto() })
             val maxTs = pendingItems.maxOf { it.updatedAt }
             dao.marcarItemsSincronizados(pendingItems.map { it.id }, maxTs)
         }
 
-        // 2. Descargar catálogo, jornadas e ítems remotos
-        val remoteCats = apiClient.fetchCategorias(config).map { it.toEntity() }
-        if (remoteCats.isNotEmpty()) dao.upsertCategorias(remoteCats)
-
-        val remoteProds = apiClient.fetchProductos(config).map { it.toEntity() }
+        // 3. Mezclar productos, jornadas e ítems remotos con copia local
         if (remoteProds.isNotEmpty()) {
             val localById = dao.obtenerTodosLosProductos().associateBy { it.id }
             val merged = remoteProds.map { remote ->
