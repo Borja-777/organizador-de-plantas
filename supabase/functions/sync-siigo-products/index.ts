@@ -125,14 +125,24 @@ Deno.serve(async (req) => {
   try {
     const jwt = await authenticateSiigo(siigoUsername, siigoAccessKey, siigoPartnerId);
 
-    // Cargar mapeo existente para preservar categoría asignada manualmente
-    const { data: existingRows, error: fetchError } = await supabase
-      .from("productos")
-      .select("id, siigo_id, categoria_id");
-    if (fetchError) throw fetchError;
+    // Cargar mapeo existente completo (paginado para superar el límite de 1000 filas de PostgREST)
+    const existingRows: Array<{ id: string; siigo_id: string | null; categoria_id: string }> = [];
+    let rangeFrom = 0;
+    const rangeStep = 1000;
+    while (true) {
+      const { data: pageRows, error: fetchError } = await supabase
+        .from("productos")
+        .select("id, siigo_id, categoria_id")
+        .range(rangeFrom, rangeFrom + rangeStep - 1);
+      if (fetchError) throw fetchError;
+      const rows = pageRows ?? [];
+      existingRows.push(...rows);
+      if (rows.length < rangeStep) break;
+      rangeFrom += rangeStep;
+    }
 
     const existingBySiigoId = new Map<string, { id: string; categoria_id: string }>();
-    for (const row of existingRows ?? []) {
+    for (const row of existingRows) {
       if (row.siigo_id) {
         existingBySiigoId.set(String(row.siigo_id), {
           id: String(row.id),
@@ -178,8 +188,8 @@ Deno.serve(async (req) => {
       fetchedTotal += results.length;
 
       const neyProducts = results.filter((prod) => {
-        const name = String(prod.name ?? "").trim().toUpperCase();
-        return name.endsWith("NEY");
+        const name = String(prod.name ?? "").trim();
+        return /(?:^|[\s\-_/])NEY$/i.test(name);
       });
 
       if (neyProducts.length > 0) {
@@ -218,11 +228,11 @@ Deno.serve(async (req) => {
       }
 
       page += 1;
-      if (page > 200) break; // Salvaguarda contra paginación infinita
+      if (page > 500) break; // Salvaguarda contra paginación infinita
     }
 
     // Limpiar productos siigo-* que ya no terminan en NEY (ej. productos de LUIS)
-    const staleIds = (existingRows ?? [])
+    const staleIds = existingRows
       .map((r) => String(r.id))
       .filter((id) => id.startsWith("siigo-") && !syncedIds.has(id));
     for (let i = 0; i < staleIds.length; i += 200) {
