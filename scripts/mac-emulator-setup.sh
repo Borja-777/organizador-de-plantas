@@ -78,7 +78,25 @@ if ! "${AVDMANAGER_BIN}" list avd -c | grep -qx "${AVD_NAME}"; then
   fi
 fi
 
-echo "==> 4. Iniciando emulador ${AVD_NAME}..."
+AVD_CONFIG="${HOME}/.android/avd/${AVD_NAME}.avd/config.ini"
+KEYBOARD_CHANGED=0
+if [[ -f "${AVD_CONFIG}" ]]; then
+  if grep -q '^hw\.keyboard=' "${AVD_CONFIG}"; then
+    if ! grep -q '^hw\.keyboard=yes$' "${AVD_CONFIG}"; then
+      sed -i '' 's/^hw\.keyboard=.*/hw.keyboard=yes/' "${AVD_CONFIG}"
+      KEYBOARD_CHANGED=1
+    fi
+  else
+    echo "hw.keyboard=yes" >> "${AVD_CONFIG}"
+    KEYBOARD_CHANGED=1
+  fi
+fi
+
+echo "==> 4. Iniciando emulador ${AVD_NAME} (con teclado físico habilitado)..."
+if [[ "${KEYBOARD_CHANGED}" == "1" ]] && adb devices | grep -q "emulator-"; then
+  adb emu kill >/dev/null 2>&1 || true
+  sleep 2
+fi
 if ! adb devices | grep -q "emulator-"; then
   nohup "${ANDROID_HOME}/emulator/emulator" -avd "${AVD_NAME}" >/tmp/bodega-emulator.log 2>&1 &
 fi

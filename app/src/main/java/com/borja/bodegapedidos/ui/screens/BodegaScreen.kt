@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,7 +25,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -61,6 +64,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -565,6 +569,8 @@ private fun FisicoEditorSheet(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .imePadding()
             .padding(horizontal = 20.dp)
             .padding(bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -592,7 +598,13 @@ private fun FisicoEditorSheet(
             value = texto,
             onValueChange = { raw -> texto = raw.filter { it.isDigit() } },
             label = { Text(stringResource(R.string.sheet_fisico_input_label)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Done
+            ),
+            keyboardActions = KeyboardActions(
+                onDone = { onSave(texto.toIntOrNull()) }
+            ),
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -671,6 +683,8 @@ private fun PedidoEditorSheet(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .imePadding()
             .padding(horizontal = 20.dp)
             .padding(bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -686,7 +700,10 @@ private fun PedidoEditorSheet(
             value = pedidaText,
             onValueChange = { raw -> pedidaText = raw.filter { it.isDigit() } },
             label = { Text(stringResource(R.string.sheet_pedido_input_label)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Next
+            ),
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -753,7 +770,10 @@ private fun PedidoEditorSheet(
                 value = corregidaText,
                 onValueChange = { raw -> corregidaText = raw.filter { it.isDigit() } },
                 label = { Text(stringResource(R.string.sheet_correction_input_label)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Next
+                ),
                 singleLine = true,
                 modifier = Modifier.weight(1f)
             )
@@ -769,6 +789,10 @@ private fun PedidoEditorSheet(
             onValueChange = { notaText = it },
             label = { Text(stringResource(R.string.sheet_note_label)) },
             placeholder = { Text(stringResource(R.string.sheet_note_placeholder)) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(
+                onDone = { onSave(pedidaVal, corregidaVal, notaText) }
+            ),
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
