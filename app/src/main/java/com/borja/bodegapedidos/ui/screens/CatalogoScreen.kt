@@ -57,13 +57,13 @@ fun CatalogoScreen(viewModel: BodegaViewModel) {
 
     val catsById = remember(state.categorias) { state.categorias.associateBy { it.id } }
     val filteredProducts = remember(state.productos, searchQuery, catsById) {
-        val q = searchQuery.trim().lowercase()
+        val q = com.borja.bodegapedidos.domain.PedidoRules.normalizeForSearch(searchQuery)
         state.productos
             .filter { prod ->
                 q.isEmpty() ||
-                    prod.nombre.lowercase().contains(q) ||
-                    prod.codigoSiigo.lowercase().contains(q) ||
-                    catsById[prod.categoriaId]?.nombre.orEmpty().lowercase().contains(q)
+                    com.borja.bodegapedidos.domain.PedidoRules.normalizeForSearch(prod.nombre).contains(q) ||
+                    com.borja.bodegapedidos.domain.PedidoRules.normalizeForSearch(prod.codigoSiigo).contains(q) ||
+                    com.borja.bodegapedidos.domain.PedidoRules.normalizeForSearch(catsById[prod.categoriaId]?.nombre.orEmpty()).contains(q)
             }
             .sortedWith(
                 compareBy<ProductoEntity> { if (it.categoriaId == CatalogoInicial.CATEGORIA_SIN_CLASIFICAR) 0 else 1 }

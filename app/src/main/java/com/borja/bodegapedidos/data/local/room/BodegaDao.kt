@@ -36,6 +36,9 @@ interface BodegaDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertProductos(productos: List<ProductoEntity>)
 
+    @Query("DELETE FROM productos WHERE id IN (:ids)")
+    suspend fun deleteProductosByIds(ids: List<String>)
+
     @Query("SELECT * FROM jornadas_pedido ORDER BY createdAt DESC")
     fun observarJornadas(): Flow<List<JornadaPedidoEntity>>
 

@@ -144,11 +144,13 @@ Deno.serve(async (req) => {
     const syncedAt = new Date().toISOString();
     let page = 1;
     let totalResults = Infinity;
+    let fetchedTotal = 0;
     let processedCount = 0;
     let createdCount = 0;
     let updatedCount = 0;
+    const syncedIds = new Set<string>();
 
-    while ((page - 1) * PAGE_SIZE < totalResults) {
+    while (fetchedTotal < totalResults) {
       const url = `${SIIGO_BASE_URL}/v1/products?page=${page}&page_size=${PAGE_SIZE}`;
       const res = await fetch(url, {
         method: "GET",
@@ -169,43 +171,63 @@ Deno.serve(async (req) => {
       if (typeof payload.pagination?.total_results === "number") {
         totalResults = payload.pagination.total_results;
       } else if (results.length < PAGE_SIZE) {
-        totalResults = (page - 1) * PAGE_SIZE + results.length;
+        totalResults = fetchedTotal + results.length;
       }
 
       if (results.length === 0) break;
+      fetchedTotal += results.length;
 
-      const batch = results.map((prod) => {
-        const siigoId = String(prod.id);
-        const existing = existingBySiigoId.get(siigoId);
-        const { stock, bodega } = computeStock(prod, requestedWarehouse);
-        if (existing) {
-          updatedCount += 1;
-        } else {
-          createdCount += 1;
-        }
-        return {
-          id: existing?.id ?? `siigo-${siigoId}`,
-          siigo_id: siigoId,
-          codigo_siigo: String(prod.code ?? ""),
-          nombre: String(prod.name ?? prod.code ?? siigoId).trim(),
-          categoria_id: existing?.categoria_id ?? DEFAULT_CATEGORY_ID,
-          stock_siigo: stock,
-          bodega_siigo: bodega,
-          unidad: String(prod.unit?.code ?? prod.unit?.name ?? "UND").toUpperCase(),
-          activo: prod.active !== false,
-          siigo_synced_at: syncedAt,
-          updated_at: syncedAt,
-        };
+      const neyProducts = results.filter((prod) => {
+        const name = String(prod.name ?? "").trim().toUpperCase();
+        return name.endsWith("NEY");
       });
 
-      const { error: upsertError } = await supabase
-        .from("productos")
-        .upsert(batch, { onConflict: "id" });
-      if (upsertError) throw upsertError;
+      if (neyProducts.length > 0) {
+        const batch = neyProducts.map((prod) => {
+          const siigoId = String(prod.id);
+          const existing = existingBySiigoId.get(siigoId);
+          const { stock, bodega } = computeStock(prod, requestedWarehouse);
+          const rowId = existing?.id ?? `siigo-${siigoId}`;
+          syncedIds.add(rowId);
+          if (existing) {
+            updatedCount += 1;
+          } else {
+            createdCount += 1;
+          }
+          return {
+            id: rowId,
+            siigo_id: siigoId,
+            codigo_siigo: String(prod.code ?? ""),
+            nombre: String(prod.name ?? prod.code ?? siigoId).trim(),
+            categoria_id: existing?.categoria_id ?? DEFAULT_CATEGORY_ID,
+            stock_siigo: stock,
+            bodega_siigo: bodega,
+            unidad: String(prod.unit?.code ?? prod.unit?.name ?? "UND").toUpperCase(),
+            activo: prod.active !== false,
+            siigo_synced_at: syncedAt,
+            updated_at: syncedAt,
+          };
+        });
 
-      processedCount += batch.length;
+        const { error: upsertError } = await supabase
+          .from("productos")
+          .upsert(batch, { onConflict: "id" });
+        if (upsertError) throw upsertError;
+
+        processedCount += batch.length;
+      }
+
       page += 1;
       if (page > 200) break; // Salvaguarda contra paginación infinita
+    }
+
+    // Limpiar productos siigo-* que ya no terminan en NEY (ej. productos de LUIS)
+    const staleIds = (existingRows ?? [])
+      .map((r) => String(r.id))
+      .filter((id) => id.startsWith("siigo-") && !syncedIds.has(id));
+    for (let i = 0; i < staleIds.length; i += 200) {
+      const chunk = staleIds.slice(i, i + 200);
+      await supabase.from("productos").delete().in("id", chunk);
     }
 
     await supabase.from("siigo_sync_logs").insert({

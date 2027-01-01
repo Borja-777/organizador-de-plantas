@@ -33,10 +33,23 @@ class SupabaseApiClient(
         postUpsert(config, "/rest/v1/categorias", json.encodeToString(items))
     }
 
-    suspend fun fetchProductos(config: SupabaseConfig): List<ProductoDto> =
-        getList(config, "/rest/v1/productos?select=*&order=orden_en_categoria.asc") { body ->
-            json.decodeFromString(body)
+    suspend fun fetchProductos(config: SupabaseConfig): List<ProductoDto> {
+        val all = mutableListOf<ProductoDto>()
+        var offset = 0
+        val pageSize = 1000
+        while (true) {
+            val page: List<ProductoDto> = getList(
+                config,
+                "/rest/v1/productos?select=*&order=orden_en_categoria.asc,id.asc&limit=$pageSize&offset=$offset"
+            ) { body ->
+                json.decodeFromString(body)
+            }
+            all.addAll(page)
+            if (page.size < pageSize) break
+            offset += pageSize
         }
+        return all
+    }
 
     suspend fun upsertProductos(config: SupabaseConfig, items: List<ProductoDto>) {
         if (items.isEmpty()) return

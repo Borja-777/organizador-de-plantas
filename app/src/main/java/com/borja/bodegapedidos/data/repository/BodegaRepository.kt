@@ -302,6 +302,13 @@ class BodegaRepository(
                 }
             }
             dao.upsertProductos(merged)
+            val remoteIds = remoteProds.map { it.id }.toSet()
+            val staleLocalIds = dao.obtenerTodosLosProductos()
+                .map { it.id }
+                .filter { it.startsWith("siigo-") && it !in remoteIds }
+            staleLocalIds.chunked(200).forEach { chunk ->
+                dao.deleteProductosByIds(chunk)
+            }
         }
         return SiigoSyncResult(
             processedCount = response.processedCount,

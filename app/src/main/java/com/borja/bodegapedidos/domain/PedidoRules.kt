@@ -1,6 +1,7 @@
 package com.borja.bodegapedidos.domain
 
 import com.borja.bodegapedidos.data.local.room.PedidoItemEntity
+import java.text.Normalizer
 
 enum class FiltroBodega {
     TODOS,
@@ -35,6 +36,12 @@ data class EtiquetasWhatsApp(
 
 object PedidoRules {
     private val DEFAULT_STEPS = listOf(1, 6, 12, 24)
+    private val DIACRITICS_REGEX = Regex("\\p{InCombiningDiacriticalMarks}+")
+
+    fun normalizeForSearch(raw: String): String {
+        val decomposed = Normalizer.normalize(raw.trim().lowercase(), Normalizer.Form.NFD)
+        return DIACRITICS_REGEX.replace(decomposed, "")
+    }
 
     fun cantidadVigente(cantidadPedida: Int, cantidadCorregida: Int?): Int =
         (cantidadCorregida ?: cantidadPedida).coerceAtLeast(0)

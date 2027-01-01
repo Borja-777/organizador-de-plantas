@@ -104,14 +104,14 @@ class BodegaViewModel(
             )
         }
 
-        val queryClean = filterMeta.query.trim().lowercase()
+        val queryClean = com.borja.bodegapedidos.domain.PedidoRules.normalizeForSearch(filterMeta.query)
         val filasFiltradas = todasLasFilas.filter { fila ->
             val matchQuery = if (queryClean.isEmpty()) {
                 selectedCatId.isEmpty() || fila.producto.categoriaId == selectedCatId
             } else {
-                fila.producto.nombre.lowercase().contains(queryClean) ||
-                    fila.producto.codigoSiigo.lowercase().contains(queryClean) ||
-                    fila.categoriaNombre.lowercase().contains(queryClean)
+                com.borja.bodegapedidos.domain.PedidoRules.normalizeForSearch(fila.producto.nombre).contains(queryClean) ||
+                    com.borja.bodegapedidos.domain.PedidoRules.normalizeForSearch(fila.producto.codigoSiigo).contains(queryClean) ||
+                    com.borja.bodegapedidos.domain.PedidoRules.normalizeForSearch(fila.categoriaNombre).contains(queryClean)
             }
             val matchFiltro = when (filterMeta.filtro) {
                 FiltroBodega.TODOS -> true
