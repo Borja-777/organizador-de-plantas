@@ -228,7 +228,11 @@ Deno.serve(async (req) => {
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    const message = err instanceof Error
+      ? err.message
+      : (typeof err === "object" && err !== null)
+        ? JSON.stringify(err)
+        : String(err);
     await supabase.from("siigo_sync_logs").insert({
       status: "ERROR",
       warehouse_id: requestedWarehouse,
